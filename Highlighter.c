@@ -28,11 +28,12 @@ typedef struct {
 	bool using_color: 1;
 	bool escaped: 1;
 	bool until_newline: 1;
+	bool begin_line: 1;
 } Highlighter;
 
 static inline Highlighter Highlighter__new(size_t buffer_size) {
 	char *buffer = malloc(buffer_size);
-	return (Highlighter) {buffer, buffer_size}; 
+	return (Highlighter) {buffer, buffer_size, false, false, false, false, true}; 
 }
 
 void Highlighter__print_highlighted(Highlighter *highlighter, char *str, size_t str_len) {
@@ -46,6 +47,7 @@ void Highlighter__print_highlighted(Highlighter *highlighter, char *str, size_t 
 	bool using_color = highlighter->using_color;
 	bool escaped = highlighter->escaped;
 	bool until_newline = highlighter->until_newline;
+	bool begin_line = highlighter->until_newline;
 
 	for (size_t string_loc = 0; string_loc < str_len; string_loc++) {
 		if(buffer_used + COLOR_SIZE + 1 >= buffer_size) {
@@ -77,24 +79,32 @@ void Highlighter__print_highlighted(Highlighter *highlighter, char *str, size_t 
 				strncpy(highlighter->buffer + buffer_used, reset_color, COLOR_SIZE);
 				buffer_used += COLOR_SIZE;
 			}
-
+			
 			add_char();
 			continue;
 		}
 
 		switch(str[string_loc]) {
 			case '/':
-				strncpy(highlighter->buffer + buffer_used, comment_color, COLOR_SIZE);
-				buffer_used += COLOR_SIZE;
-				until_newline = true;
+				until_newline = begin_line;
+				if(begin_line) {
+					strncpy(highlighter->buffer + buffer_used, comment_color, COLOR_SIZE);
+					buffer_used += COLOR_SIZE;
+				}
+
 				add_char();
 				break;
 			case '#':
-				strncpy(highlighter->buffer + buffer_used, preproc_color, COLOR_SIZE);
-				buffer_used += COLOR_SIZE;
-				until_newline = true;
+				until_newline = begin_line;
+				if(begin_line) {
+					strncpy(highlighter->buffer + buffer_used, preproc_color, COLOR_SIZE);
+					buffer_used += COLOR_SIZE;
+				}
+				
 				add_char();
 				break;
+			case '\n':
+				begin_line = true;
 			case '(':
 			case ')':
 			case '[':
@@ -102,7 +112,6 @@ void Highlighter__print_highlighted(Highlighter *highlighter, char *str, size_t 
 			case '{':
 			case '}':
 			case ';':
-			case '\n':
 			case ' ':
 				if(using_color) {
 					strncpy(highlighter->buffer + buffer_used, reset_color, COLOR_SIZE);
@@ -141,18 +150,21 @@ void Highlighter__print_highlighted(Highlighter *highlighter, char *str, size_t 
 				break;
 			default:
 				add_char();
+				until_newline = false;
 				break;
 		}
 
-		highlighter->in_string = in_string;
-		highlighter->using_color = using_color;
-		highlighter->escaped = escaped;
-		highlighter->until_newline = until_newline;
 	}
-
+	
 	if(buffer_used) {
 		write(STDOUT_FILENO, highlighter->buffer, buffer_used);
 	}
-
+	
+	highlighter->in_string = in_string;
+	highlighter->using_color = using_color;
+	highlighter->escaped = escaped;
+	highlighter->until_newline = until_newline;
+	highlighter->begin_line = begin_line;
+	
 	#undef add_char
 }

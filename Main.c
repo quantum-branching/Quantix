@@ -1,7 +1,6 @@
 #include <stdio.h>
-#include <sys/ioctl.h>
 
-#include "Termios.c"
+#include "OS.c"
 #include "Input.h"
 #include "Renderer.c"
 #include "Highlighter.c"
@@ -24,6 +23,7 @@ char *buffer = NULL;
 
 Renderer renderer = (Renderer) {0, 0};
 Highlighter highlighter = (Highlighter) {0, 0};
+
 
 void __exit(int status) {
 	if(working_file) {
@@ -102,16 +102,10 @@ int main(int argc, char **argv) {
 
 	char input[10];
 
-	struct winsize w;
-	if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) == -1) {
-		perror("ioctl");
-		return 1;
-	}
-
 	renderer = new_buffer(Renderer, 512);
 	highlighter = Highlighter__new(1024);
 
-	MAX_ROWS = w.ws_row - 3;
+	MAX_ROWS = get_terminal_height() - 3;
 
 	if(argc > 1) {
 		file_size = File__get_size(argv[1]);
