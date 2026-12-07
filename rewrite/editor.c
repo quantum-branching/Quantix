@@ -25,8 +25,27 @@ block *read_file(char *filename) {
 }
 
 void loop(block *file) {
-	line current_line = line__get(file, 0);
-	line__print(current_line);
+	size_t row_no = 0;
+	size_t col_no = 0;
+	char input[4096] = {0};
+
+	while(1) {
+		ssize_t bytes_read = read(STDIN_FILENO, input, sizeof(input));
+
+		if(bytes_read <= 0) {
+			break;
+		}
+
+		switch(input[0]) {
+			case '\n':
+				row_no += 1;
+				col_no = 0;
+				break;
+			default:
+				col_no += 1;
+				break;
+		}
+	}
 }
 
 int main(int argc, char **argv) {
