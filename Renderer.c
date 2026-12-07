@@ -21,8 +21,8 @@ size_t Render__putunix(char *unix_string, size_t size, Renderer *renderer, Highl
 		if (unix_string[i] == '\n') {
 			if(line_count > maxline) {
 				if(buffer_idx > 0) {
-					Highlighter__print_highlighted(highlighter, renderer->buffer, buffer_idx);
-					// write(STDOUT_FILENO, renderer->buffer, buffer_idx);
+					// Highlighter__print_highlighted(highlighter, renderer->buffer, buffer_idx);
+					write(STDOUT_FILENO, renderer->buffer, buffer_idx);
 				}
 
 				return line_count - 1;
@@ -41,15 +41,15 @@ size_t Render__putunix(char *unix_string, size_t size, Renderer *renderer, Highl
 		}
 
 		if(buffer_idx + 2 > renderer->buffer_size) {
-			Highlighter__print_highlighted(highlighter, renderer->buffer, buffer_idx);
-			// write(STDOUT_FILENO, renderer->buffer, buffer_idx);
+			// Highlighter__print_highlighted(highlighter, renderer->buffer, buffer_idx);
+			write(STDOUT_FILENO, renderer->buffer, buffer_idx);
 			buffer_idx = 0;
 		}
 	}
 
 	if(buffer_idx > 0) {
-		Highlighter__print_highlighted(highlighter, renderer->buffer, buffer_idx);
-		// write(STDOUT_FILENO, renderer->buffer, buffer_idx);
+		// Highlighter__print_highlighted(highlighter, renderer->buffer, buffer_idx);
+		write(STDOUT_FILENO, renderer->buffer, buffer_idx);
 	}
 
 	return line_count;

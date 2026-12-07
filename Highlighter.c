@@ -2,6 +2,7 @@
 
 #include <string.h>
 #include <unistd.h>
+#include <stdlib.h>
 
 #define false 0
 #define true 1

@@ -1,0 +1,36 @@
+#include <string.h>
+#include <stdio.h>
+#include <unistd.h>
+
+#include "block.c"
+
+typedef struct {
+  char *start;
+  char *end;
+} line;
+
+line line__get(block *buffer, int line_no) {
+	char *init_buffer = buffer->buffer;
+	char *buffer1 = init_buffer;
+
+	for(int i = 0; i < line_no; i++) {
+		buffer1 = strchr(buffer1, '\n') + 1;
+
+		if(buffer1 > init_buffer + BLOCK_SIZE) {
+			buffer = buffer->next;
+			init_buffer = buffer->buffer;
+			buffer1 = init_buffer;
+		}
+	}
+
+	return (line) {buffer1, strchr(buffer1, '\n')};
+}
+
+void line__print(line self) {
+	if(!self.start) {
+		return;
+	}
+	
+	write(STDOUT_FILENO, self.start, self.end - self.start);
+	puts("");
+}
