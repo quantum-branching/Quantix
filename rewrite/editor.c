@@ -34,8 +34,8 @@ block *read_file(char *filename) {
 }
 
 void loop(block *file) {
-	size_t row_no = 0;
-	size_t col_no = 0;
+	usize row_no = 0;
+	usize col_no = 0;
 	char input[4096] = {0};
 
 	renderer__page(file, 0, 75);
@@ -43,7 +43,7 @@ void loop(block *file) {
 	renderer__print(RESET_POSITION_SEQUENCE);
 
 	while(1) {
-		ssize_t bytes_read = read(STDIN_FILENO, input, sizeof(input));
+		isize bytes_read = read(STDIN_FILENO, input, sizeof(input));
 		input[bytes_read] = '\0';
 
 		if(bytes_read <= 0) {
