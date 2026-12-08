@@ -1,5 +1,7 @@
+#ifndef LINE__DEFS
+#define LINE__DEFS
+
 #include <string.h>
-#include <stdio.h>
 #include <unistd.h>
 
 #include "block.c"
@@ -32,5 +34,17 @@ void line__print(line self) {
 	}
 	
 	write(STDOUT_FILENO, self.start, self.end - self.start);
-	puts("");
+	write(STDOUT_FILENO, "\r\n", 2);
 }
+
+/// Writes the line over the old line
+void line__refresh(line self) {
+	if(!self.start) {
+		return;
+	}
+
+	write(STDOUT_FILENO, "\r", 1);
+	write(STDOUT_FILENO, self.start, self.end - self.start);
+}
+
+#endif

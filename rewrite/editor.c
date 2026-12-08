@@ -1,9 +1,18 @@
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
+
+#include "input.h"
+#include "types.h"
 
 #include "line.c"
 #include "renderer.c"
 #include "termios.c"
+
+/// Returns whether or not strings a and b have equal contents
+static inline int streq(char *a, char *b) {
+	return !strcmp(a, b);
+}
 
 block *read_file(char *filename) {
 	FILE *file = fopen(filename, "r");
@@ -29,14 +38,51 @@ void loop(block *file) {
 	size_t col_no = 0;
 	char input[4096] = {0};
 
+	renderer__page(file, 0, 75);
+	// Sets the cursor to (0,0)
+	renderer__print(RESET_POSITION_SEQUENCE);
+
 	while(1) {
 		ssize_t bytes_read = read(STDIN_FILENO, input, sizeof(input));
+		input[bytes_read] = '\0';
 
 		if(bytes_read <= 0) {
 			break;
 		}
 
 		switch(input[0]) {
+			case INPUT__ESCAPE_KEY:
+				if(streq(input, INPUT__UP)){
+					col_no -= 1;
+					renderer__print(INPUT__UP);
+					break;
+				}
+				
+				if(streq(input,  INPUT__DOWN)){
+					col_no += 1;
+					renderer__print(INPUT__DOWN);
+					break;
+				}
+
+				if(streq(input, INPUT__RIGHT)) {
+					row_no += 1;
+					renderer__print(INPUT__RIGHT);
+					break;
+				}
+
+				if(streq(input, INPUT__LEFT)) {
+					row_no -= 1;
+					renderer__print(INPUT__LEFT);
+					break;
+				}
+
+				// This maps to the escape key - exits the editor
+				if(!input[1]) {
+					renderer__clear_screen();
+					return;
+				}
+
+				break;
 			case '\n':
 				row_no += 1;
 				col_no = 0;
@@ -57,9 +103,9 @@ int main(int argc, char **argv) {
 	block *file = read_file(argv[1]);
 	
 	renderer__clear_screen();
-	// enable_raw_mode();
+	enable_raw_mode();
 	loop(file);
-	// disable_raw_mode();
+	disable_raw_mode();
 
 	block__free(file);
 	return 0;
