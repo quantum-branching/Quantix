@@ -9,6 +9,8 @@
 #include "renderer.c"
 #include "termios.c"
 
+#define PAGE_LENGTH 75
+
 /// Returns whether or not strings a and b have equal contents
 static inline int streq(char *a, char *b) {
 	return !strcmp(a, b);
@@ -38,7 +40,7 @@ void loop(block *file) {
 	usize col_no = 0;
 	char input[4096] = {0};
 
-	renderer__page(file, 0, 75);
+	renderer__page(file, 0, PAGE_LENGTH);
 	// Sets the cursor to (0,0)
 	renderer__print(RESET_POSITION_SEQUENCE);
 
@@ -53,12 +55,20 @@ void loop(block *file) {
 		switch(input[0]) {
 			case INPUT__ESCAPE_KEY:
 				if(streq(input, INPUT__UP)){
+					if(col_no <= 0) {
+						break;
+					}
+					
 					col_no -= 1;
 					renderer__print(INPUT__UP);
 					break;
 				}
 				
 				if(streq(input,  INPUT__DOWN)){
+					if(col_no >= PAGE_LENGTH) {
+						break;
+					}
+
 					col_no += 1;
 					renderer__print(INPUT__DOWN);
 					break;
