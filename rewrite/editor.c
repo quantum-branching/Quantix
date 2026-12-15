@@ -11,12 +11,31 @@
 
 #define PAGE_LENGTH 75
 
+usize col_no = 0;
+usize row_no = 0;
+
+void change_row(int row, char *print) {
+	if(row < 0 || row > PAGE_LENGTH) {
+		return;
+	}
+
+	row_no = row;
+
+	if(print) {
+		renderer__print(print);
+	}
+}
+
 /// Returns whether or not strings a and b have equal contents
 static inline int streq(char *a, char *b) {
 	return !strcmp(a, b);
 }
 
 block *read_file(char *filename) {
+	if(filename == NULL) {
+		return NULL;
+	}
+	
 	FILE *file = fopen(filename, "r");
 	char *buffer = malloc(BLOCK_SIZE);
 
@@ -36,52 +55,48 @@ block *read_file(char *filename) {
 }
 
 void loop(block *file) {
-	usize row_no = 0;
-	usize col_no = 0;
+	if(file == NULL) {
+		return;
+	}
+	
 	char input[4096] = {0};
 
+	col_no = 0;
+	row_no = 0;
+	
 	renderer__page(file, 0, PAGE_LENGTH);
 	// Sets the cursor to (0,0)
 	renderer__print(RESET_POSITION_SEQUENCE);
 
 	while(1) {
 		isize bytes_read = read(STDIN_FILENO, input, sizeof(input));
-		input[bytes_read] = '\0';
-
+		
 		if(bytes_read <= 0) {
 			break;
 		}
 
+		input[bytes_read] = '\0';
+
 		switch(input[0]) {
 			case INPUT__ESCAPE_KEY:
 				if(streq(input, INPUT__UP)){
-					if(col_no <= 0) {
-						break;
-					}
-					
-					col_no -= 1;
-					renderer__print(INPUT__UP);
+					change_row(row_no - 1, INPUT__UP);
 					break;
 				}
 				
 				if(streq(input,  INPUT__DOWN)){
-					if(col_no >= PAGE_LENGTH) {
-						break;
-					}
-
-					col_no += 1;
-					renderer__print(INPUT__DOWN);
+					change_row(row_no + 1, INPUT__DOWN);
 					break;
 				}
 
 				if(streq(input, INPUT__RIGHT)) {
-					row_no += 1;
+					col_no += 1;
 					renderer__print(INPUT__RIGHT);
 					break;
 				}
 
 				if(streq(input, INPUT__LEFT)) {
-					row_no -= 1;
+					col_no -= 1;
 					renderer__print(INPUT__LEFT);
 					break;
 				}
@@ -93,12 +108,18 @@ void loop(block *file) {
 				}
 
 				break;
+			case '\r':
 			case '\n':
-				row_no += 1;
+				change_row(row_no + 1, "\r\n");
 				col_no = 0;
 				break;
+			case INPUT__BACKSPACE:
+				renderer__print(RENDERER__BACKSPACE);
+				col_no -= 1;
+				break;
 			default:
-				col_no += 1;
+				write(STDOUT_FILENO, input, 1);
+				row_no += 1;
 				break;
 		}
 	}

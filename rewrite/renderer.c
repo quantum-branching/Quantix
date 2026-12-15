@@ -9,6 +9,9 @@
 
 #define RESET_POSITION_SEQUENCE "\033[1;1H"
 
+#define RENDERER__NEWLINE "\r\n"
+#define RENDERER__BACKSPACE "\033[D \033[D"
+
 /// NOTE: Only runs on Unix based operating systems
 /// Prints a string to the screen without a newline
 static inline void renderer__print(char *string) {
