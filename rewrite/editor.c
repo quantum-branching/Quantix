@@ -14,6 +14,14 @@
 usize col_no = 0;
 usize row_no = 0;
 
+void refresh_page(block *file) {
+	char hello[6] = "hello"; //TODO: Change this to get the new buffer
+	line__set(file, line__get(file, row_no), (line) {hello, hello + 5});
+	
+	renderer__page(file, row_no, PAGE_LENGTH);
+	renderer__print(RESET_POSITION_SEQUENCE);
+}
+
 void change_row(int row, char *print) {
 	if(row < 0 || row > PAGE_LENGTH) {
 		return;
