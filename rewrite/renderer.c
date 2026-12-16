@@ -39,6 +39,11 @@ void renderer__page(block *file, usize start, usize no_lines) {
 
 	for(usize i = start; i < no_lines; i++) {
 		current_line = line__get(file, i);
+
+		if(current_line.start == NULL || current_line.end == NULL) {
+			return;
+		}
+		
 		line__print(current_line);
 	}
 }

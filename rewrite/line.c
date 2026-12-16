@@ -6,17 +6,27 @@
 
 #include "block.c"
 
+#define LINE__NULL (line) {NULL, NULL}
+
 typedef struct {
   char *start;
   char *end;
 } line;
 
 line line__get(block *buffer, int line_no) {
+	if(buffer == NULL || line_no < 0) {
+		return LINE__NULL;
+	}
+	
 	char *init_buffer = buffer->buffer;
 	char *buffer1 = init_buffer;
 
 	for(int i = 0; i < line_no; i++) {
 		buffer1 = strchr(buffer1, '\n') + 1;
+
+		if(buffer == 0) {
+			return LINE__NULL;
+		}
 
 		if(buffer1 > init_buffer + BLOCK_SIZE) {
 			buffer = buffer->next;
