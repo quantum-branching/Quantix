@@ -27,7 +27,7 @@ line line__get(block *buffer, int line_no) {
 	for(int i = 0; i < line_no; i++) {
 		buffer1 = strchr(buffer1, '\n') + 1;
 
-		if(buffer == 0) {
+		if(buffer == NULL) {
 			return LINE__NULL;
 		}
 
